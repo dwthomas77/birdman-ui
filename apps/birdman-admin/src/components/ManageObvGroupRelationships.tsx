@@ -6,15 +6,17 @@ import type {
   ObservationGroupFamily,
   ObservationGroupGenus,
   ObservationGroupSpecies,
-  Taxon,
+  TaxonFamily,
   TaxonGenus,
+  TaxonSpecies,
 } from "@birdman/shared-types";
 
 interface ManageObvGroupRelationshipsProps {
   relatedFamilies?: ObservationGroupFamily[];
   relatedGenera?: ObservationGroupGenus[];
   relatedSpecies?: ObservationGroupSpecies[];
-  taxonPressHandler: (taxonId: string, rank: "family" | "genus" | "species") => void;
+  taxonPressHandler: (taxon: TaxonFamily | TaxonGenus | TaxonSpecies) => void;
+  taxonSpecies: TaxonSpecies[];
 }
 
 const ManageObvGroupRelationships = (
@@ -25,26 +27,29 @@ const ManageObvGroupRelationships = (
   );
 
   const taxonomyData: {
-    families: Taxon[];
+    families: TaxonFamily[];
     genera: TaxonGenus[];
   } = taxonData as {
-    families: Taxon[];
+    families: TaxonFamily[];
     genera: TaxonGenus[];
   };
 
   const { families, genera } = taxonomyData;
-  const { relatedFamilies, relatedGenera } = props;
+  const { relatedFamilies, relatedGenera, relatedSpecies, taxonSpecies } = props;
 
-  const isTaxonSelected = (taxonId: string, rank: "family" | "genus" | "species") => {
-    if (rank === "family") {
-      return relatedFamilies?.some((family) => family.familyId === taxonId) ?? false;
+  const isTaxonSelected = (taxon: TaxonFamily | TaxonGenus | TaxonSpecies): boolean => {
+    if (taxon.rank === "family") {
+      return relatedFamilies?.some((family) => family.familyId === taxon.taxonId) ?? false;
     }
-    if (rank === "genus") {
-      return relatedGenera?.some((genus) => genus.genusId === taxonId) ?? false;
+    if (taxon.rank === "genus") {
+      const isFamilySelected = relatedFamilies?.some((family) => family.familyId === taxon.familyId) ?? false;
+      const isGenusSelected = relatedGenera?.some((genus) => genus.genusId === taxon.taxonId && !genus.excluded) ?? false;
+      const isGenusExcluded = relatedGenera?.some((genus) => genus.genusId === taxon.taxonId && genus.excluded) ?? false;
+      return !isGenusExcluded && (isFamilySelected || isGenusSelected);
     }
-    // if (rank === "species") {
-    //   return relatedSpecies?.some((species) => species.speciesId === taxonId) ?? false;
-    // }
+    if (taxon.rank === "species") {
+      return taxonSpecies?.some((species) => species.taxonId === taxon.taxonId) ?? false;
+    }
     return false;
   };
 
@@ -108,20 +113,24 @@ const ManageObvGroupRelationships = (
       </div>
       <div id="families-tab" hidden={activeTab !== "family"}>
         <div className="flex flex-wrap gap-2">
-          {families.map((family) => (
-            <TaxonCard key={family.taxonId} taxon={{ ...family, rank: "family" }} isSelected={isTaxonSelected(family.taxonId, "family")} taxonPressHandler={props.taxonPressHandler} />
+          {families.map((familyTaxon) => (
+            <TaxonCard key={familyTaxon.taxonId} taxon={familyTaxon} isSelected={isTaxonSelected(familyTaxon)} taxonPressHandler={props.taxonPressHandler} />
           ))}
         </div>
       </div>
       <div id="genera-tab" hidden={activeTab !== "genus"}>
         <div className="flex flex-wrap gap-2">
-          {genera?.map((genus) => (
-            <TaxonCard key={genus.taxonId} taxon={{ ...genus, rank: "genus" }} isSelected={isTaxonSelected(genus.taxonId, "genus")} taxonPressHandler={props.taxonPressHandler} />
+          {genera?.map((genusTaxon) => (
+            <TaxonCard key={genusTaxon.taxonId} taxon={genusTaxon} isSelected={isTaxonSelected(genusTaxon)} taxonPressHandler={props.taxonPressHandler} />
           ))}
         </div>
       </div>
       <div id="species-tab" hidden={activeTab !== "species"}>
-
+          <div className="flex flex-wrap gap-2">
+            {taxonSpecies?.map((speciesTaxon) => (
+              <TaxonCard key={speciesTaxon.taxonId} taxon={speciesTaxon} isSelected={isTaxonSelected(speciesTaxon)} taxonPressHandler={props.taxonPressHandler} />
+            ))}
+          </div>
       </div>
     </div>
   );

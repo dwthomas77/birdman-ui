@@ -85,14 +85,16 @@ export class ApiError extends Error {
   }
 }
 
-export type TaxonRank = "family" | "genus" | "species";
 export interface Taxon {
   taxonId: string;
-  rank: string;
   name: string;
 }
 
+export interface TaxonFamily extends Taxon {
+  rank: "family";
+}
 export interface TaxonGenus extends Taxon {
+  rank: "genus";
   familyId: string;
 }
 export interface TaxonSpecies extends Taxon {
@@ -102,7 +104,7 @@ export interface TaxonSpecies extends Taxon {
   familyId: string;
 }
 export interface TaxonData {
-  families: Taxon[];
+  families: TaxonFamily[];
   genera: TaxonGenus[];
 }
 

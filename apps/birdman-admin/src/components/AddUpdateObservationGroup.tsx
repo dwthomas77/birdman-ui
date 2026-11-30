@@ -5,12 +5,17 @@ import type {
   ObservationGroupRequest,
   ObservationGroupFamily,
   ObservationGroupGenus,
+  TaxonFamily,
+  TaxonGenus,
+  TaxonSpecies,
+  SpeciesSummary,
 } from "@birdman/shared-types";
 import {
   createObservationGroup,
   getObservationGroup,
   updateObservationGroup,
   getObservationGroups,
+  getSpecies,
 } from "../services";
 import { Form } from "./controllers/FormController";
 import type { FormApi } from "./controllers/FormController";
@@ -46,6 +51,9 @@ export default function AddUpdateObservationGroup({
   const [relatedGenera, setRelatedGenera] = useState<ObservationGroupGenus[]>(
     [],
   );
+  const [relatedSpecies] = useState<
+    { observationGroupId: string; speciesId: string; excluded?: boolean }[]
+  >([]);
   const { addToast } = useToast();
   const queryClient = useQueryClient();
   const createMutation = useMutation<
@@ -73,6 +81,20 @@ export default function AddUpdateObservationGroup({
     queryKey: ["observationGroups"],
     queryFn: getObservationGroups,
   });
+
+  const speciesQuery = useQuery<SpeciesSummary[]>({
+    queryKey: ["species"],
+    queryFn: getSpecies,
+  });
+
+  const taxonSpecies: TaxonSpecies[] = speciesQuery.data?.map((species: SpeciesSummary) => ({ 
+    taxonId: species.localeName,
+    name: species.speciesName,
+    rank: "species",
+    scientificName: species.scientificName,
+    genusId: species.genus.genusId,
+    familyId: species.family.familyId,
+  })) ?? [];
 
   if (mode === "update" && !observationGroupId) {
     return (
@@ -141,28 +163,44 @@ export default function AddUpdateObservationGroup({
     }
   };
 
-  const handlePressTaxon = (taxonId: string, rank: "family" | "genus" | "species") => {
+  const handlePressTaxon = (taxon: TaxonFamily | TaxonGenus | TaxonSpecies) => {
     // Implement the logic to handle pressing a taxon card
-    if (rank === "family") {
-      const isSelected = relatedFamilies?.some((family) => family.familyId === taxonId) ?? false;
+    if (taxon.rank === "family") {
+      const isSelected = relatedFamilies?.some((family) => family.familyId === taxon.taxonId) ?? false;
       if (isSelected) {
         // Deselect the family
-        setRelatedFamilies(relatedFamilies.filter((family) => family.familyId !== taxonId));
+        setRelatedFamilies(relatedFamilies.filter((family) => family.familyId !== taxon.taxonId));
       } else {
-        const observationGroupFamilyData: ObservationGroupFamily = { familyId: taxonId };
+        const observationGroupFamilyData: ObservationGroupFamily = { familyId: taxon.taxonId };
         // Select the family
         setRelatedFamilies([...relatedFamilies, observationGroupFamilyData]);
       }
     }
-    if (rank === "genus") {
-      const isSelected = relatedGenera?.some((genus) => genus.genusId === taxonId) ?? false;
-      if (isSelected) {
+    if (taxon.rank === "genus") {
+      const isFamilySelected = relatedFamilies?.some((family) => family.familyId === taxon.familyId) ?? false;
+      const isGenusSelected = relatedGenera?.some((genus) => genus.genusId === taxon.taxonId && !genus.excluded) ?? false;
+      const isGenusExcluded = relatedGenera?.some((genus) => genus.genusId === taxon.taxonId && genus.excluded) ?? false;
+      if (isGenusExcluded) {
         // Deselect the genus
-        setRelatedGenera(relatedGenera.filter((genus) => genus.genusId !== taxonId));
-      } else {
-        // Select the genus
-        const observationGroupGenusData: ObservationGroupGenus = { genusId: taxonId };
+        setRelatedGenera(relatedGenera.filter((genus) => genus.genusId !== taxon.taxonId));
+      } else if (isGenusSelected) {
+        // Exclude the genus
+        setRelatedGenera(relatedGenera.map((genus) => genus.genusId === taxon.taxonId ? { ...genus, excluded: true } : genus));
+      } else if (isFamilySelected) {
+        // Deselect the genus
+        const observationGroupGenusData: ObservationGroupGenus = { genusId: taxon.taxonId, excluded: true };
         setRelatedGenera([...relatedGenera, observationGroupGenusData]);
+      }
+    }
+    if (taxon.rank === "species") {
+      const isSelected = relatedSpecies?.some((species) => species.taxonId === taxon.taxonId) ?? false;
+      if (isSelected) {
+        // Deselect the species
+        setRelatedSpecies(relatedSpecies.filter((species) => species.taxonId !== taxon.taxonId));
+      } else {
+        const observationGroupSpeciesData: ObservationGroupSpecies = { taxonId: taxon.taxonId };
+        // Select the species
+        setRelatedSpecies([...relatedSpecies, observationGroupSpeciesData]);
       }
     }
     // Implement the logic to handle pressing a taxon card based on isSelected
@@ -173,13 +211,7 @@ export default function AddUpdateObservationGroup({
       (g) => g.observationGroupId !== observationGroupId,
     ) || [];
 
-  //const families = [];
-  //const genera = [];
-  //const species = [];
-
-  console.log(relatedFamilies)
-  console.log(relatedGenera)
-
+console.log('taxonSpecies:', taxonSpecies)
   return (
     <div className="flex flex-col gap-1 min-w-[700px] overflow-y-auto mb-4">
       <div className="justify-between items-center w-full flex">
@@ -279,10 +311,16 @@ export default function AddUpdateObservationGroup({
                 id="relationships"
                 hidden={activeTab !== "observationGroupRelationships"}
               >
+                {speciesQuery.error && (
+                  <div className={formErrorMessage} role="alert">
+                    Failed to load species: {speciesQuery.error.message}
+                  </div>
+                )}
                 <ManageObvGroupRelationships
                   relatedFamilies={relatedFamilies}
                   relatedGenera={relatedGenera}
-                  relatedSpecies={[]}
+                  relatedSpecies={relatedSpecies}
+                  taxonSpecies={taxonSpecies}
                   taxonPressHandler={handlePressTaxon}
                 />
               </div>

@@ -1,14 +1,15 @@
 import appStyles from "../styles/appStyles";
 import { Icon } from "./atomic";
+import type { TaxonFamily, TaxonGenus, TaxonSpecies } from "@birdman/shared-types";
 
 const TaxonCard = ({
   taxon,
   isSelected,
   taxonPressHandler,
 }: {
-  taxon: { taxonId: string; name: string; rank: "family" | "genus" | "species" };
+  taxon: TaxonFamily | TaxonGenus | TaxonSpecies;
   isSelected: boolean;
-  taxonPressHandler: (taxonId: string, rank: "family" | "genus" | "species") => void;
+  taxonPressHandler: (taxon: TaxonFamily | TaxonGenus | TaxonSpecies) => void;
 }) => {
   const taxonCardStyles = `
     flex
@@ -24,9 +25,9 @@ const TaxonCard = ({
   `;
 
   return (
-    <div className={taxonCardStyles} onClick={() => taxonPressHandler(taxon.taxonId, taxon.rank)}>
+    <div className={taxonCardStyles} onClick={() => taxonPressHandler(taxon)}>
       <div className="flex">
-        <div className="mt-[1px]"><input type="checkbox" checked={isSelected} /></div>
+        <div className="mt-[1px]"><input type="checkbox" checked={isSelected} onChange={() => taxonPressHandler(taxon)} /></div>
         <div className="ml-2">
           <div>{taxon.name}</div>
           <div className="italic">{taxon.taxonId}</div>

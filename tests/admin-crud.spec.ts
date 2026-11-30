@@ -30,6 +30,39 @@ test("management routes render when opened directly", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "HABITATS" })).toBeVisible();
 });
 
+test("observation group form loads species", async ({ page }) => {
+  const { requests } = await mockBirdApi(page);
+  await page.route("http://localhost:3000/observation-groups/summary", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/observationGroups");
+  await page.getByRole("button", { name: "Add Group" }).click();
+
+  await expect.poll(() =>
+    requests.some((request) => request.method === "GET" && request.pathname === "/species"),
+  ).toBe(true);
+});
+
+test("observation group form reports species loading failures", async ({ page }) => {
+  await mockBirdApi(page);
+  await page.route("http://localhost:3000/observation-groups/summary", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("http://localhost:3000/species", (route) =>
+    route.fulfill({ status: 500, body: "Species unavailable" }),
+  );
+  await page.goto("/observationGroups");
+  await page.getByRole("button", { name: "Add Group" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Add Observation Group" });
+  await dialog.getByRole("button", { name: "Relationships" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Failed to load species", {
+    timeout: 15_000,
+  });
+  await dialog.getByRole("button", { name: "Group Info" }).click();
+  await expect(dialog.getByLabel("Name:")).toBeVisible();
+});
+
 test("observation group tabs preserve form values and allow saving", async ({ page }) => {
   await mockBirdApi(page);
   let created: Record<string, unknown> | undefined;
