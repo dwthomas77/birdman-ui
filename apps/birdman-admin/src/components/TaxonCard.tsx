@@ -14,7 +14,7 @@ const TaxonCard = ({
   const taxonCardStyles = `
     flex
     justify-between
-    basis-[350px]
+    basis-[325px]
     border
     border-gray-600
     rounded
@@ -29,8 +29,8 @@ const TaxonCard = ({
       <div className="flex">
         <div className="mt-[1px]"><input type="checkbox" checked={isSelected} onChange={() => taxonPressHandler(taxon)} /></div>
         <div className="ml-2">
-          <div>{taxon.name}</div>
-          <div className="italic">{taxon.taxonId}</div>
+          <div className="text-gray-100">{taxon.name}</div>
+          <div className="italic text-gray-400">{taxon.taxonId}</div>
         </div>
       </div>
       <div id="fake-icon" className="flex items-center">

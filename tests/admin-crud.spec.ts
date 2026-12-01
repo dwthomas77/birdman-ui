@@ -63,6 +63,79 @@ test("observation group form reports species loading failures", async ({ page })
   await expect(dialog.getByLabel("Name:")).toBeVisible();
 });
 
+test("observation group relationships search filters each taxon tab", async ({ page }) => {
+  await mockBirdApi(page);
+  await page.route("http://localhost:3000/observation-groups/summary", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("http://localhost:3000/species", (route) =>
+    route.fulfill({
+      json: [
+        {
+          speciesId: "robin",
+          speciesName: "turdus-migratorius",
+          localeName: "American Robin",
+          scientificName: "Turdus migratorius",
+          family: { familyId: "turdidae", name: "Thrushes" },
+          genus: { genusId: "turdus", name: "Turdus" },
+          habitats: [],
+        },
+        {
+          speciesId: "crow",
+          speciesName: "corvus-brachyrhynchos",
+          localeName: "American Crow",
+          scientificName: "Corvus brachyrhynchos",
+          family: { familyId: "corvidae", name: "Crows and Jays" },
+          genus: { genusId: "corvus", name: "Corvus" },
+          habitats: [],
+        },
+      ],
+    }),
+  );
+  await page.goto("/observationGroups");
+  await page.getByRole("button", { name: "Add Group" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add Observation Group" });
+  await dialog.getByRole("button", { name: "Relationships" }).click();
+
+  const search = dialog.getByLabel("Search taxa:");
+  const families = dialog.locator("#families-tab");
+  await search.fill("  DUCKS  ");
+  await expect(families.getByText("Ducks, Geese and Swans")).toBeVisible();
+  await expect(families.getByText("Crows and Jays")).toHaveCount(0);
+  await search.fill("CORVIDAE");
+  await expect(families.getByText("Crows and Jays")).toBeVisible();
+  await expect(families.getByText("Ducks, Geese and Swans")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Family", exact: true }).click();
+  await expect(search).toHaveValue("CORVIDAE");
+
+  await dialog.getByRole("button", { name: "Genus", exact: true }).click();
+  await expect(search).toHaveValue("");
+  const genera = dialog.locator("#genera-tab");
+  await search.fill("CORV");
+  await expect(genera.getByText("Corvus", { exact: true })).toBeVisible();
+  await expect(genera.getByText("Turdus", { exact: true })).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "Species", exact: true }).click();
+  await expect(search).toHaveValue("");
+  const species = dialog.locator("#species-tab");
+  await expect(species.getByText("American Robin")).toBeVisible();
+  await search.fill("MIGRATORIUS");
+  await expect(species.getByText("American Robin")).toBeVisible();
+  await expect(species.getByText("American Crow")).toHaveCount(0);
+  await search.fill("crow");
+  await expect(species.getByText("American Crow")).toBeVisible();
+  await expect(species.getByText("American Robin")).toHaveCount(0);
+  await search.fill("no matching taxon");
+  await expect(species.getByText("American Crow")).toHaveCount(0);
+  await search.clear();
+  await expect(species.getByText("American Robin")).toBeVisible();
+  await expect(species.getByText("American Crow")).toBeVisible();
+  await search.fill("crow");
+  await dialog.getByRole("button", { name: "Family", exact: true }).click();
+  await expect(search).toHaveValue("");
+  await expect(families.getByText("Ducks, Geese and Swans")).toBeVisible();
+});
+
 test("observation group tabs preserve form values and allow saving", async ({ page }) => {
   await mockBirdApi(page);
   let created: Record<string, unknown> | undefined;

@@ -6,15 +6,12 @@ const ObservationGroupSpeciesSchema = {
   description: "A relationship between an Observation Group and a Species",
   type: "object",
   properties: {
-    "observationGroupId": {
-      type: "string",
-    },
     "speciesId": {
       type: "string",
     },
     "excluded": { type: "boolean" },
   },
-  "required": ["observationGroupId", "speciesId"],
+  "required": ["speciesId"],
   "additionalProperties": false
 } as const;
 
@@ -29,7 +26,7 @@ const ObservationGroupSpeciesRequestSchema = {
     },
     "excluded": { type: "boolean" },
   },
-  "required": ["observationGroupId", "speciesId"],
+  "required": ["speciesId"],
   "additionalProperties": false
 } as const;
 

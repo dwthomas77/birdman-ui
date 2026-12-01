@@ -5,6 +5,7 @@ import type {
   ObservationGroupRequest,
   ObservationGroupFamily,
   ObservationGroupGenus,
+  ObservationGroupSpecies,
   TaxonFamily,
   TaxonGenus,
   TaxonSpecies,
@@ -51,8 +52,8 @@ export default function AddUpdateObservationGroup({
   const [relatedGenera, setRelatedGenera] = useState<ObservationGroupGenus[]>(
     [],
   );
-  const [relatedSpecies] = useState<
-    { observationGroupId: string; speciesId: string; excluded?: boolean }[]
+  const [relatedSpecies, setRelatedSpecies] = useState<
+    ObservationGroupSpecies[]
   >([]);
   const { addToast } = useToast();
   const queryClient = useQueryClient();
@@ -88,10 +89,10 @@ export default function AddUpdateObservationGroup({
   });
 
   const taxonSpecies: TaxonSpecies[] = speciesQuery.data?.map((species: SpeciesSummary) => ({ 
-    taxonId: species.localeName,
-    name: species.speciesName,
+    taxonId: species.speciesName,
+    name: species.localeName,
     rank: "species",
-    scientificName: species.scientificName,
+    scientificName: species?.scientificName ? `${species.scientificName}` : "",
     genusId: species.genus.genusId,
     familyId: species.family.familyId,
   })) ?? [];
@@ -193,15 +194,22 @@ export default function AddUpdateObservationGroup({
       }
     }
     if (taxon.rank === "species") {
-      const isSelected = relatedSpecies?.some((species) => species.taxonId === taxon.taxonId) ?? false;
-      if (isSelected) {
-        // Deselect the species
-        setRelatedSpecies(relatedSpecies.filter((species) => species.taxonId !== taxon.taxonId));
+      const isFamilySelected = relatedFamilies?.some((family) => family.familyId === taxon.familyId) ?? false;
+      const isGenusSelected = relatedGenera?.some((genus) => genus.genusId === taxon.genusId && !genus.excluded) ?? false;
+      const isSpeciesExcluded = relatedSpecies?.some((species) => species.speciesId === taxon.taxonId && species.excluded) ?? false;
+      if (isSpeciesExcluded) {
+        // Reselect the species by removing its exclusion
+        setRelatedSpecies(relatedSpecies.filter((species) => species.speciesId !== taxon.taxonId));
+      } else if (isGenusSelected || isFamilySelected) {
+        // Exclude the species
+        const observationGroupSpeciesData: ObservationGroupSpecies = { speciesId: taxon.taxonId, excluded: true };
+        setRelatedSpecies([...relatedSpecies, observationGroupSpeciesData]);
       } else {
-        const observationGroupSpeciesData: ObservationGroupSpecies = { taxonId: taxon.taxonId };
         // Select the species
+        const observationGroupSpeciesData: ObservationGroupSpecies = { speciesId: taxon.taxonId };
         setRelatedSpecies([...relatedSpecies, observationGroupSpeciesData]);
       }
+
     }
     // Implement the logic to handle pressing a taxon card based on isSelected
   };
@@ -211,7 +219,13 @@ export default function AddUpdateObservationGroup({
       (g) => g.observationGroupId !== observationGroupId,
     ) || [];
 
-console.log('taxonSpecies:', taxonSpecies)
+    console.log(`Observation Group: ${observationGroupId}
+      families: ${JSON.stringify(relatedFamilies)}
+      genera: ${JSON.stringify(relatedGenera)}
+      species: ${JSON.stringify(relatedSpecies)}
+    `)
+
+
   return (
     <div className="flex flex-col gap-1 min-w-[700px] overflow-y-auto mb-4">
       <div className="justify-between items-center w-full flex">

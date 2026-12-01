@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { tabStyles } from "../styles";
 import { taxonData } from "@birdman/shared-data";
+import { TextInput } from "@birdman/shared-ui";
 import TaxonCard from "./TaxonCard";
 import type {
   ObservationGroupFamily,
@@ -25,6 +26,7 @@ const ManageObvGroupRelationships = (
   const [activeTab, setActiveTab] = useState<"family" | "genus" | "species">(
     "family",
   );
+  const [search, setSearch] = useState("");
 
   const taxonomyData: {
     families: TaxonFamily[];
@@ -37,6 +39,18 @@ const ManageObvGroupRelationships = (
   const { families, genera } = taxonomyData;
   const { relatedFamilies, relatedGenera, relatedSpecies, taxonSpecies } = props;
 
+  const selectTab = (tab: "family" | "genus" | "species") => {
+    if (tab !== activeTab) {
+      setActiveTab(tab);
+      setSearch("");
+    }
+  };
+
+  const searchTerm = search.trim().toLowerCase();
+  const matchesSearch = (taxon: TaxonFamily | TaxonGenus | TaxonSpecies) =>
+    taxon.taxonId.toLowerCase().includes(searchTerm) ||
+    taxon.name.toLowerCase().includes(searchTerm);
+
   const isTaxonSelected = (taxon: TaxonFamily | TaxonGenus | TaxonSpecies): boolean => {
     if (taxon.rank === "family") {
       return relatedFamilies?.some((family) => family.familyId === taxon.taxonId) ?? false;
@@ -48,7 +62,15 @@ const ManageObvGroupRelationships = (
       return !isGenusExcluded && (isFamilySelected || isGenusSelected);
     }
     if (taxon.rank === "species") {
-      return taxonSpecies?.some((species) => species.taxonId === taxon.taxonId) ?? false;
+      const familyId = taxon.familyId;
+      const genusId = taxon.genusId;
+      const isFamilySelected = relatedFamilies?.some((family) => family.familyId === familyId) ?? false;
+      const isGenusSelected = relatedGenera?.some((genus) => genus.genusId === genusId && !genus.excluded) ?? false;
+      const isGenusExcluded = relatedGenera?.some((genus) => genus.genusId === genusId && genus.excluded) ?? false;
+      const isSpeciesSelected = relatedSpecies?.some((species) => species.speciesId === taxon.taxonId && !species.excluded) ?? false;
+      const isSpeciesExcluded = relatedSpecies?.some((species) => species.speciesId === taxon.taxonId && species.excluded) ?? false;
+      
+      return !isSpeciesExcluded && ((isFamilySelected && !isGenusExcluded) || isGenusSelected || isSpeciesSelected);
     }
     return false;
   };
@@ -64,7 +86,7 @@ const ManageObvGroupRelationships = (
           }
         >
           <button
-            onClick={() => setActiveTab("family")}
+            onClick={() => selectTab("family")}
             type="button"
             aria-pressed={activeTab === "family"}
             className={
@@ -82,7 +104,7 @@ const ManageObvGroupRelationships = (
           }
         >
           <button
-            onClick={() => setActiveTab("genus")}
+            onClick={() => selectTab("genus")}
             type="button"
             aria-pressed={activeTab === "genus"}
             className={
@@ -100,7 +122,7 @@ const ManageObvGroupRelationships = (
           }
         >
           <button
-            onClick={() => setActiveTab("species")}
+            onClick={() => selectTab("species")}
             type="button"
             aria-pressed={activeTab === "species"}
             className={
@@ -111,23 +133,31 @@ const ManageObvGroupRelationships = (
           </button>
         </div>
       </div>
+      <div className="mb-2 flex basis-[325px]" style={{ width: "325px" }}>
+        <TextInput
+          inputId="taxon-search"
+          label="Search taxa"
+          value={search}
+          onChangeHandler={setSearch}
+        />
+      </div>
       <div id="families-tab" hidden={activeTab !== "family"}>
         <div className="flex flex-wrap gap-2">
-          {families.map((familyTaxon) => (
+          {families.filter(matchesSearch).map((familyTaxon) => (
             <TaxonCard key={familyTaxon.taxonId} taxon={familyTaxon} isSelected={isTaxonSelected(familyTaxon)} taxonPressHandler={props.taxonPressHandler} />
           ))}
         </div>
       </div>
       <div id="genera-tab" hidden={activeTab !== "genus"}>
         <div className="flex flex-wrap gap-2">
-          {genera?.map((genusTaxon) => (
+          {genera.filter(matchesSearch).map((genusTaxon) => (
             <TaxonCard key={genusTaxon.taxonId} taxon={genusTaxon} isSelected={isTaxonSelected(genusTaxon)} taxonPressHandler={props.taxonPressHandler} />
           ))}
         </div>
       </div>
       <div id="species-tab" hidden={activeTab !== "species"}>
           <div className="flex flex-wrap gap-2">
-            {taxonSpecies?.map((speciesTaxon) => (
+            {taxonSpecies.filter(matchesSearch).map((speciesTaxon) => (
               <TaxonCard key={speciesTaxon.taxonId} taxon={speciesTaxon} isSelected={isTaxonSelected(speciesTaxon)} taxonPressHandler={props.taxonPressHandler} />
             ))}
           </div>

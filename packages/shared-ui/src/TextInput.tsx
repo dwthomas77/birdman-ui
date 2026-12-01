@@ -77,7 +77,7 @@ export default function TextInput(props: TextInputProps) {
   };
 
   return (
-    <div>
+    <div className="w-full">
       <label htmlFor={inputId} className="uppercase text-sm text-gray-400">
         {label}:
       </label>
