@@ -13,6 +13,19 @@ const ObservationGroupFamilySchema = {
   additionalProperties: false,
 } as const;
 
+const ObservationGroupFamilyResponseSchema = {
+  $id: schemaId("observationGroup/family/response"),
+  title: "Observation Group - Family Response",
+  description: "A response containing a relationship between an Observation Group and a Family",
+  type: "object",
+  properties: {
+    familyId: { type: "string" },
+    excluded: { type: "boolean" },
+  },
+  required: ["familyId"],
+  additionalProperties: false,
+} as const;
+
 const ObservationGroupFamilyRequestSchema = {
   $id: schemaId("observationGroup/family/request"),
   title: "Observation Group - Family Request",
@@ -26,4 +39,4 @@ const ObservationGroupFamilyRequestSchema = {
   additionalProperties: false,
 } as const;
 
-export { ObservationGroupFamilySchema, ObservationGroupFamilyRequestSchema };
+export { ObservationGroupFamilySchema, ObservationGroupFamilyRequestSchema, ObservationGroupFamilyResponseSchema };

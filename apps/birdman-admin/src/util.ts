@@ -1,3 +1,9 @@
+import type {
+  ObservationGroupGenus,
+  ObservationGroupSpecies,
+  TaxonSpecies,
+} from "@birdman/shared-types";
+
 /**
  * Combines multiple lists of class names into a single space-separated string.
  * - Accepts strings with multiple classes separated by spaces.
@@ -31,4 +37,29 @@ const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
 
 export function formatShortDate(date: string | Date): string {
     return shortDateFormatter.format(new Date(date));
+}
+
+export function cleanFamilyGenera(
+  relatedGenera: ObservationGroupGenus[],
+  genera: { taxonId: string; familyId: string }[],
+  familyId: string,
+  keepExcluded: boolean,
+) {
+  return relatedGenera.filter((genus) =>
+    genera.find((item) => item.taxonId === genus.genusId)?.familyId !== familyId ||
+    (keepExcluded && genus.excluded),
+  );
+}
+
+export function cleanChildSpecies(
+  relatedSpecies: ObservationGroupSpecies[],
+  taxonSpecies: TaxonSpecies[],
+  parent: { rank: "family" | "genus"; taxonId: string },
+  keepExcluded: boolean,
+) {
+  return relatedSpecies.filter((species) => {
+    const taxon = taxonSpecies.find((item) => item.taxonId === species.speciesId);
+    const parentId = parent.rank === "family" ? taxon?.familyId : taxon?.genusId;
+    return parentId !== parent.taxonId || (keepExcluded && species.excluded);
+  });
 }

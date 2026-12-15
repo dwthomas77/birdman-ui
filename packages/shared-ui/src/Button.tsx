@@ -1,24 +1,19 @@
-import type {
-  ButtonHTMLAttributes,
-  MouseEventHandler,
-  ReactNode,
-} from "react";
+import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from "react";
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
   onClickHandler?: MouseEventHandler<HTMLButtonElement>;
-  buttonSize?: "small"| "large";
-  variant?: "primary" | "tertiary";
+  buttonSize?: "small" | "large";
+  variant?: "primary" | "tertiary" | "textButton";
 };
 
 export default function Button({
   children,
   onClickHandler = undefined,
   buttonSize = "large",
-  variant = 'primary',
+  variant = "primary",
   ...rest
 }: ButtonProps) {
-
   const baseButtonStyles = `
     cursor-pointer
     rounded-lg
@@ -30,14 +25,14 @@ export default function Button({
 
   const variantStyles = {
     primary: `
-      bg-zinc-600
+      bg-gray-900
       border
       border-zinc-400
       text-zinc-100
-      hover:bg-zinc-700
+      hover:bg-gray-800
       focus:outline-none
       focus:ring
-      focus:ring-zinc-400   
+      focus:ring-gray-300   
     `,
     tertiary: `
       bg-transparent
@@ -49,10 +44,24 @@ export default function Button({
       focus:ring
       focus:ring-zinc-400   
     `,
+    textButton: `
+      bg-transparent
+      border-none
+      text-zinc-100
+      hover:bg-zinc-700
+      focus:outline-none
+      focus:ring
+      focus:ring-zinc-400
+    `,
   };
 
   return (
-    <button className={`${variantStyles[variant] || variantStyles.primary} ${baseButtonStyles} `} type="submit" onClick={onClickHandler} {...rest}>
+    <button
+      className={`${variantStyles[variant] || variantStyles.primary} ${baseButtonStyles} `}
+      type="submit"
+      onClick={onClickHandler}
+      {...rest}
+    >
       {children}
     </button>
   );

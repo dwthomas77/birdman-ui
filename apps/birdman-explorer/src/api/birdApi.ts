@@ -11,4 +11,5 @@ export const {
   getJournalsByUserId,
   createJournal,
   createObservation,
+  getObservationGroups,
 } = createBirdApi(apiClient);

@@ -1,4 +1,4 @@
-import { schemaId } from "./ids.js";
+import { schemaId, schemaRef } from "./ids.js";
 const requiredFields = [
   "name"
 ] as const;
@@ -47,52 +47,22 @@ const ObservationGroupSummarySchema = {
       type: "string",
     },
     ...baseObservationGroupProperties,
-families: {
-  type: "array",
-  items: {
-    type: "object",
-    properties: {
-      familyId: {
-        type: "string",
-      },
-      excluded: {
-        type: "boolean",
+    families: {
+      type: "array",
+      items: {
+        $ref: schemaRef("observationGroup/family/response"),
       },
     },
-    required: ["familyId"],
-    additionalProperties: false,
-  },
-},
     genera: {
       type: "array",
       items: {
-        type: "object",
-        properties: {
-          genusId: {
-            type: "string",
-          },
-          excluded: {
-            type: "boolean",
-          },
-        },
-        required: ["genusId"],
-        additionalProperties: false,
+        $ref: schemaRef("observationGroup/genus/response"),
       },
     },
     species: {
       type: "array",
       items: {
-        type: "object",
-        properties: {
-          speciesId: {
-            type: "string",
-          },
-          excluded: {
-            type: "boolean",
-          },
-        },
-        required: ["speciesId"],
-        additionalProperties: false,
+        $ref: schemaRef("observationGroup/species"),
       },
     },
   },

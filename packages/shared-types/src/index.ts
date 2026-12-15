@@ -9,8 +9,8 @@ import { BirdSchema } from "./schemas/bird.schema";
 import { HabitatSchema, HabitatRequestSchema } from "./schemas/habitat.schema";
 import { SpeciesRequestSchema, SpeciesReadSchema, SpeciesSummarySchema } from "./schemas/species.schema";
 import { ObservationGroupSchema, ObservationGroupRequestSchema, ObservationGroupSummarySchema } from "./schemas/observationGroup.schema";
-import { ObservationGroupFamilySchema, ObservationGroupFamilyRequestSchema } from "./schemas/observationGroupFamily.schema";
-import { ObservationGroupGenusSchema, ObservationGroupGenusRequestSchema } from "./schemas/observationGroupGenus.schema";
+import { ObservationGroupFamilySchema, ObservationGroupFamilyRequestSchema, ObservationGroupFamilyResponseSchema } from "./schemas/observationGroupFamily.schema";
+import { ObservationGroupGenusSchema, ObservationGroupGenusRequestSchema, ObservationGroupGenusResponseSchema } from "./schemas/observationGroupGenus.schema";
 import { ObservationGroupSpeciesSchema, ObservationGroupSpeciesRequestSchema } from "./schemas/observationGroupSpecies.schema";
 
 export { SpeciesRequestSchema, SpeciesReadSchema } from "./schemas/species.schema";
@@ -45,7 +45,12 @@ export type ObservationGroupGenusRequest = FromSchema<typeof ObservationGroupGen
 export type ObservationGroupSpecies = FromSchema<typeof ObservationGroupSpeciesSchema>;
 export type ObservationGroupSpeciesRequest = FromSchema<typeof ObservationGroupSpeciesRequestSchema>;
 // Removed duplicate exports for ObservationGroupFamily, ObservationGroupGenus, and ObservationGroupSpecies
-export type ObservationGroupSummary = FromSchema<typeof ObservationGroupSummarySchema>;
+export type ObservationGroupSummary = FromSchema<
+  typeof ObservationGroupSummarySchema,
+  { references: [typeof ObservationGroupFamilyResponseSchema, typeof ObservationGroupGenusResponseSchema, typeof ObservationGroupSpeciesSchema] }
+>;
+export type ObservationGroupFamilyResponse = FromSchema<typeof ObservationGroupFamilyResponseSchema>;
+export type ObservationGroupGenusResponse = FromSchema<typeof ObservationGroupGenusResponseSchema>;
 
 export interface ProblemDetailsResponse {
   type: string;

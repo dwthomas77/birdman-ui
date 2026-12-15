@@ -10,8 +10,8 @@ export interface TestHabitat {
 export interface TestSpecies {
   speciesId: string;
   speciesName: string;
-  family: string;
-  genus: string;
+  family?: { familyId: string; name: string };
+  genus?: { genusId: string; name: string };
   localeName: string;
   lengthMin: number;
   lengthMax: number;
@@ -117,7 +117,7 @@ async function handleApiRequest(
   }
   if (method === "POST" && pathname === "/species" && body) {
     const bird: TestSpecies = {
-      ...(body as Omit<TestSpecies, "speciesId">),
+      ...toSpeciesSummary(body),
       speciesId: "created-species",
       habitats: [],
     };
@@ -137,7 +137,7 @@ async function handleApiRequest(
     }
     state.species[index] = {
       ...state.species[index],
-      ...body,
+      ...toSpeciesSummary(body),
     } as TestSpecies;
     return route.fulfill({ json: state.species[index] });
   }
@@ -148,6 +148,9 @@ async function handleApiRequest(
     );
     return route.fulfill({ status: 204 });
   }
+  if (method === "GET" && pathname === "/observation-groups/summary") {
+    return route.fulfill({ json: [] });
+  }
   if (method === "GET" && pathname === "/users") {
     return route.fulfill({ json: [] });
   }
@@ -156,4 +159,13 @@ async function handleApiRequest(
     status: 404,
     json: { detail: `Unhandled test API request: ${method} ${pathname}` },
   });
+}
+
+// Requests carry genusId; responses use the nested genus summary shape.
+function toSpeciesSummary(body: Record<string, unknown>) {
+  const { genusId, ...rest } = body;
+  return {
+    ...rest,
+    genus: { genusId: genusId as string, name: genusId as string },
+  } as Omit<TestSpecies, "speciesId">;
 }

@@ -160,13 +160,18 @@ test("observation group tabs preserve form values and allow saving", async ({ pa
   await expect(name).toHaveValue("Raptors");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
-  expect(created).toEqual({ name: "Raptors", parentId: "" });
+  expect(created).toEqual({
+    name: "Raptors", parentId: "", families: [], genera: [], species: [],
+  });
 });
 
 test("observation group update still loads and saves the selected group", async ({ page }) => {
   await mockBirdApi(page);
   let updated: Record<string, unknown> | undefined;
-  const group = { observationGroupId: "group-1", name: "Raptors", parentId: "" };
+  const group = {
+    observationGroupId: "group-1", name: "Raptors", parentId: "",
+    families: [], genera: [], species: [],
+  };
   await page.route("http://localhost:3000/observation-groups**", async (route) => {
     const request = route.request();
     if (request.method() === "PUT") {
@@ -186,7 +191,9 @@ test("observation group update still loads and saves the selected group", async 
   await dialog.getByLabel("Name:").fill("Birds of Prey");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
-  expect(updated).toEqual({ name: "Birds of Prey", parentId: "" });
+  expect(updated).toEqual({
+    name: "Birds of Prey", parentId: "", families: [], genera: [], species: [],
+  });
 });
 
 test("habitats can be created, updated, and deleted", async ({ page }) => {
@@ -250,7 +257,6 @@ test("species can be created, updated, and deleted", async ({ page }) => {
 
   const dialog = page.getByRole("dialog", { name: "Add Species" });
   await dialog.getByLabel(/Species Name/).fill("American Robin");
-  await dialog.getByLabel(/Family/).selectOption("turdidae");
   await dialog.getByLabel(/Genus/).selectOption("turdus");
   await dialog.getByLabel(/Locale Name/).fill("Robin");
   await dialog.getByLabel(/Length Min/).fill("20");
@@ -272,8 +278,7 @@ test("species can be created, updated, and deleted", async ({ page }) => {
     )?.body,
   ).toMatchObject({
     speciesName: "American Robin",
-    family: "turdidae",
-    genus: "turdus",
+    genusId: "turdus",
     localeName: "Robin",
   });
 
@@ -282,7 +287,6 @@ test("species can be created, updated, and deleted", async ({ page }) => {
   await expect(updateDialog.getByLabel(/Species Name/)).toHaveValue(
     "American Robin",
   );
-  await expect(updateDialog.getByLabel(/Family/)).toHaveValue("turdidae");
   await expect(updateDialog.getByLabel(/Genus/)).toHaveValue("turdus");
   await updateDialog.getByLabel(/Locale Name/).fill("North American Robin");
   await updateDialog.getByRole("button", { name: "Save" }).click();

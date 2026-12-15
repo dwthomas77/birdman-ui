@@ -1,6 +1,7 @@
 import appStyles from "../styles/appStyles";
 import { Icon } from "./atomic";
 import type { TaxonFamily, TaxonGenus, TaxonSpecies } from "@birdman/shared-types";
+import { Square, SquareCheckBig } from "lucide-react";
 
 const TaxonCard = ({
   taxon,
@@ -16,7 +17,7 @@ const TaxonCard = ({
     justify-between
     basis-[325px]
     border
-    border-gray-600
+    ${isSelected ? "border-gray-300" : "border-gray-600"}
     rounded
     ${appStyles.secondaryContent}
     cursor-pointer
@@ -24,10 +25,20 @@ const TaxonCard = ({
     py-2
   `;
 
+  const iconStyles = `
+    w-4
+    h-4
+    mt-1
+  `;
+
   return (
     <div className={taxonCardStyles} onClick={() => taxonPressHandler(taxon)}>
       <div className="flex">
-        <div className="mt-[1px]"><input type="checkbox" checked={isSelected} onChange={() => taxonPressHandler(taxon)} /></div>
+        <div className="mt-[1px]">
+          {isSelected ? <SquareCheckBig className={iconStyles} /> : <Square className={iconStyles} />}
+          <input type="checkbox" checked={isSelected} onChange={() => taxonPressHandler(taxon)} className="hidden" />
+          
+          </div>
         <div className="ml-2">
           <div className="text-gray-100">{taxon.name}</div>
           <div className="italic text-gray-400">{taxon.taxonId}</div>

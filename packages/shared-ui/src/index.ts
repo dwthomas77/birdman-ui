@@ -1,5 +1,6 @@
 export { default as Card } from "./Card";
 export type { CardProps } from "./Card";
+export { default as Icon } from "./Icon";
 export { default as LoadingSpinner } from "./LoadingSpinner";
 export type { LoadingSpinnerProps } from "./LoadingSpinner";
 export { default as Modal } from "./Modal";
@@ -15,3 +16,10 @@ export { default as TextInput } from "./TextInput";
 export type { TextInputProps } from "./TextInput";
 export { default as Stepper } from "./Stepper";
 export type { StepperProps } from "./Stepper";
+export { default as TaxonCard } from "./TaxonCard";
+export type { TaxonCardProps } from "./TaxonCard";
+export { default as ObservationGroupCard } from "./ObservationGroupCard";
+export type { ObservationGroupCardProps } from "./ObservationGroupCard";
+export { default as SelectInput } from "./SelectInput";
+export type { SelectOption } from "./SelectInput";
+
